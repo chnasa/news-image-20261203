@@ -3,7 +3,7 @@
 
 A dense broadsheet front page (1024 x 1024 PNG): a hero story with a
 Pillow-drawn scene, a UTC strip, a schematic world map with a 14-region
-key, and 47 more dated stories in three columns — 48 dated stories in
+key, and 48 more dated stories in three columns — 49 dated stories in
 total, every one printed with its source and status. All drawing is done
 with Pillow (deterministic); no network access; two runs produce
 byte-identical files.
@@ -79,7 +79,7 @@ def build_fonts():
         "strip_text": load_font(SANS, 10),
         "map_label": load_font(SANS_BOLD, 9),
         "map_num": load_font(SANS_BOLD, 8),
-        "key": load_font(SANS_BOLD, 9),
+        "key": load_font(SANS_BOLD, 10),
         "story_num": load_font(SANS_BOLD, 11),
         "headline": load_font(SANS_BOLD, 12),
         "meta": load_font(SANS, 9),
@@ -88,7 +88,8 @@ def build_fonts():
 
 
 # --- regions (14) -----------------------------------------------------------
-# name, accent colour, map-dot position inside the 500x60 map box
+# name, accent colour, map-dot position inside the map box (stored in
+# 500x60 coordinates; drawn scaled x1.4 vertically into the 500x84 box)
 REGIONS = [
     ("EAST ASIA", (193, 39, 45), (382, 17)),
     ("SOUTH ASIA", (200, 110, 20), (344, 23)),
@@ -98,7 +99,7 @@ REGIONS = [
     ("WESTERN EUROPE", (40, 90, 160), (240, 18)),
     ("NORTHERN EUROPE", (90, 100, 114), (224, 6)),
     ("NORTH AMERICA", (107, 63, 160), (129, 16)),
-    ("CARIBBEAN", (20, 140, 160), (136, 24)),
+    ("CARIBBEAN", (20, 140, 160), (141, 27)),
     ("SOUTH AMERICA", (30, 122, 76), (157, 43)),
     ("WEST AFRICA", (183, 121, 31), (214, 25)),
     ("SOUTHERN AFRICA", (46, 110, 60), (274, 47)),
@@ -260,9 +261,14 @@ STORIES = [
     {"n": 48, "region": 8, "place": "KENNEDY SPACE CENTER", "date": "1 DEC",
      "headline": "NASA tests strawberries, cucumbers for Moon menus",
      "source": "NASA", "status": "CONFIRMED", "icon": "strawberry"},
+    {"n": 49, "region": 8, "place": "WASHINGTON, USA", "date": "3 DEC",
+     "headline": "Nvidia's Huang faces Senate on AI chip exports",
+     "source": "US Senate / Hindu BusinessLine", "status": "CONFIRMED",
+     "icon": None},
 ]
 
-# Schematic continent blobs, in map-box coordinates (500 x 60).
+# Schematic continent blobs, in map-box coordinates (500 x 60, drawn
+# scaled x1.4 vertically into the 500x84 box).
 CONTINENTS = [
     [(20, 7), (60, 3), (95, 7), (110, 12), (100, 19), (80, 24),
      (60, 22), (40, 19), (22, 14)],                                   # N America
@@ -277,7 +283,7 @@ CONTINENTS = [
 ]
 
 FOOTER = (
-    "Checked 3 Dec 2026, 06:00 WIB. 48 dated stories, 14 regions. "
+    "Checked 3 Dec 2026, 06:30 WIB. 49 dated stories, 14 regions. "
     "Dates are the day reported (WIB); older events carry their own date. "
     "No story was invented."
 )
@@ -325,14 +331,15 @@ def draw_hero_scene(draw, x, y, w, h):
     draw.rectangle([x, y, x + w, y + h], fill=NAVY)
     # stars
     for sx, sy in [(18, 12), (52, 26), (96, 10), (150, 20), (205, 12),
-                   (250, 28), (280, 14), (120, 34), (30, 44), (228, 40)]:
+                   (250, 28), (280, 14), (128, 18), (30, 44), (228, 40)]:
         draw.ellipse([x + sx - 1, y + sy - 1, x + sx + 1, y + sy + 1],
                      fill=(255, 255, 255))
     # moon
     draw.ellipse([x + w - 52, y + 12, x + w - 22, y + 42], fill=(240, 230, 190))
     draw.ellipse([x + w - 46, y + 18, x + w - 34, y + 30], fill=NAVY)
-    # drone: small dark body, four rotor arms, red light
-    dx, dy = x + 118, y + 34
+    # drone: small dark body, four rotor arms, red light — kept left of
+    # the pediment apex so the facade (drawn after) never covers it
+    dx, dy = x + 70, y + 24
     draw.line([dx - 24, dy, dx + 24, dy], fill=(210, 210, 210), width=2)
     draw.line([dx, dy - 14, dx, dy + 14], fill=(210, 210, 210), width=2)
     for ox, oy in [(-24, 0), (24, 0), (0, -14), (0, 14)]:
@@ -494,23 +501,23 @@ ICONS = ("train", "ballot", "rain", "gavel", "church", "barrier", "capitol",
 
 # --- layout -----------------------------------------------------------------
 def draw_header(draw):
-    draw.text((MARGIN, 14), "ONE DAY · 48 STORIES · THE WHOLE WORLD",
+    draw.text((MARGIN, 14), "ONE DAY · 49 STORIES · THE WHOLE WORLD",
               font=FONTS["kicker"], fill=RED)
-    draw.text((MARGIN, 32), "The World in One Day",
+    draw.text((MARGIN, 30), "The World in One Day",
               font=FONTS["masthead"], fill=INK)
-    right = "48 DATED STORIES · 14 REGIONS"
+    right = "49 DATED STORIES · 14 REGIONS"
     rw = draw.textlength(right, font=FONTS["kicker"])
     draw.text((WIDTH - MARGIN - rw, 14), right, font=FONTS["kicker"], fill=INK)
-    draw.text((MARGIN, 78),
+    draw.text((MARGIN, 74),
               "Thursday, 3 December 2026 · the stories that defined the day, "
               "in a single picture.",
               font=FONTS["dateline"], fill=MUTED)
-    draw.rectangle([MARGIN, 96, WIDTH - MARGIN, 100], fill=RED)
+    draw.rectangle([MARGIN, 92, WIDTH - MARGIN, 96], fill=RED)
 
 
 def draw_hero(draw):
     hero = STORIES[0]
-    top, band_h = 106, 138
+    top, band_h = 100, 130
     scene_w = 300
     draw_hero_scene(draw, MARGIN, top, scene_w, band_h)
     tx = MARGIN + scene_w + 18
@@ -531,7 +538,7 @@ def draw_hero(draw):
 
 
 def draw_utc_strip(draw):
-    top = 250
+    top = 236
     draw.rectangle([MARGIN, top, WIDTH - MARGIN, top + 26], fill=NAVY)
     draw.rectangle([MARGIN, top, WIDTH - MARGIN, top + 2], fill=GOLD)
     segments = [
@@ -552,20 +559,25 @@ def draw_utc_strip(draw):
 
 
 def draw_map_band(draw):
-    top = 282
+    """World map, enlarged after panel R1: the box is now 500x84 (was
+    500x60) so the continents and dots read clearly, and the region key
+    uses 12 px rows (was 8 px — the 9 px labels overlapped). Stored
+    continent/dot coordinates are 500x60 and scaled x1.4 vertically."""
+    top = 268
     draw.text((MARGIN, top), "WORLD MAP · 14 REGIONS · DOTS SHOW WHERE EACH "
               "STORY HAPPENED (SCHEMATIC, NOT TO SCALE)",
               font=FONTS["map_label"], fill=INK)
     map_x, map_y = MARGIN, top + 14
-    map_w, map_h = 500, 60
+    map_w, map_h = 500, 84
+    scale_y = map_h / 60.0
     draw.rectangle([map_x, map_y, map_x + map_w, map_y + map_h],
                    fill=(233, 238, 242), outline=BORDER)
     for poly in CONTINENTS:
-        pts = [(map_x + px, map_y + py) for px, py in poly]
+        pts = [(map_x + px, map_y + py * scale_y) for px, py in poly]
         draw.polygon(pts, fill=(196, 205, 214))
     for i, (_name, _color, (dx, dy)) in enumerate(REGIONS, start=1):
-        cx, cy = map_x + dx, map_y + dy
-        draw.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=RED,
+        cx, cy = map_x + dx, map_y + dy * scale_y
+        draw.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=RED,
                      outline=(255, 255, 255), width=1)
         num = str(i)
         nw = draw.textlength(num, font=FONTS["map_num"])
@@ -578,13 +590,13 @@ def draw_map_band(draw):
         col = i // 7
         row = i % 7
         x = kx + col * col_w
-        y = map_y + 1 + row * 8
-        draw.ellipse([x, y, x + 7, y + 7], fill=RED)
+        y = map_y + 1 + row * 12
+        draw.ellipse([x, y, x + 11, y + 11], fill=RED)
         num = str(i + 1)
         nw = draw.textlength(num, font=FONTS["map_num"])
-        draw.text((x + 3.5 - nw / 2, y - 1), num,
+        draw.text((x + 5.5 - nw / 2, y + 1), num,
                   font=FONTS["map_num"], fill=(255, 255, 255))
-        draw.text((x + 12, y - 1), name, font=FONTS["key"], fill=INK)
+        draw.text((x + 16, y), name, font=FONTS["key"], fill=INK)
 
 
 def draw_story(draw, story, x, y, w):
@@ -610,10 +622,10 @@ def draw_story(draw, story, x, y, w):
 
 
 def draw_stories(draw):
-    top = 362
+    top = 372
     col_w = (WIDTH - 2 * MARGIN - 2 * 14) // 3
     rest = STORIES[1:]  # hero story already drawn above
-    per_col = [16, 16, 15]
+    per_col = [16, 16, 16]
     idx = 0
     for c in range(3):
         x = MARGIN + c * (col_w + 14)
@@ -627,9 +639,9 @@ def draw_stories(draw):
 
 
 def draw_footer(draw):
-    draw.rectangle([MARGIN, 994, WIDTH - MARGIN, 996], fill=RED)
+    draw.rectangle([MARGIN, 998, WIDTH - MARGIN, 1000], fill=RED)
     fw = draw.textlength(FOOTER, font=FONTS["footer"])
-    draw.text(((WIDTH - fw) / 2, 1002), FOOTER, font=FONTS["footer"],
+    draw.text(((WIDTH - fw) / 2, 1004), FOOTER, font=FONTS["footer"],
               fill=GREY)
 
 

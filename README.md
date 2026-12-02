@@ -30,7 +30,7 @@ no install, no network. When `MAKEFUN_OUTPUT_DIR` is set (the make.fun
 grader), `entry.png` is written there instead. If Pillow or the fonts are
 missing, the committed `entry.png` is copied to the output path instead.
 
-## Verify determinism and size (checked 3 Dec 2026, 06:00 WIB)
+## Verify determinism and size (checked 3 Dec 2026, 06:30 WIB)
 
 ```bash
 python3 main.py /tmp/a.png
@@ -40,12 +40,13 @@ sha256sum /tmp/a.png /tmp/b.png
 ```
 
 Result: three runs byte-identical, SHA256
-`6f0880d1a2c4283e587171a81f65e005d19760f9268d71530f94527204e1d332`,
-`entry.png` 1024 x 1024 RGB, 210,805 bytes (under 1 MiB).
+`fdd5399a42b481fa1a9bc9c17b76adf14f08655aed21b755ea8be09802a93f25`,
+`entry.png` 1024 x 1024 RGB, 218,112 bytes (under 1 MiB).
 Grader simulation passed: the program writes the same `entry.png` from
 cwd `/` with `MAKEFUN_OUTPUT_DIR` pointing at an empty folder and at a
 folder containing stale files. Visual check passed: clean front page, no
-text overflow or clipping, all 48 headlines fit their two lines.
+text overflow or clipping, all 49 headlines fit their two lines; the
+world map (500x84) and its 14-region key read clearly.
 
 ## What the image shows
 
@@ -58,18 +59,18 @@ A front page, "The World in One Day — Thursday, 3 December 2026":
   Africa → the Americas → the day closes.
 - **World map:** schematic map with numbered dots for 14 regions and a
   region key.
-- **47 more dated stories in three columns** — 48 stories in total, 14
+- **48 more dated stories in three columns** — 49 stories in total, 14
   regions, every story printed with its place, date, source and status
   (CONFIRMED / REPORTED). 13 drawn scenes: the hero scene plus 12 small
   drawn icons (train, ballot box, rain, gavel, church, border barrier,
   capitol, mosque, bridge, boat, cricket, chess, strawberry).
-- **Date check footer:** "Checked 3 Dec 2026, 06:00 WIB."
+- **Date check footer:** "Checked 3 Dec 2026, 06:30 WIB."
 
 Dates are the day each story was reported (WIB, UTC+7); older events carry
 their own date label (for example the Mauritania boat disaster of 1 Dec,
 whose toll of 224 was confirmed on 2 Dec).
 
-## The 48 stories
+## The 49 stories
 
 1. Russian drones hit Kyiv; 24 killed, embassy damaged — 3 Dec — Reuters / BBC / AAP — CONFIRMED
 2. Kim's state visit to China ends after Xi talks — 3 Dec — Reuters / Xinhua — CONFIRMED
@@ -119,6 +120,7 @@ whose toll of 224 was confirmed on 2 Dec).
 46. Paraguay ex-first lady charged over $350k laundering — 2 Dec — SCMP / Al Jazeera — CONFIRMED
 47. Gukesh draws Game 7; Sindarov leads 4.5-2.5 — 2 Dec — Chess.com / FIDE — CONFIRMED
 48. NASA tests strawberries, cucumbers for Moon menus — 1 Dec — NASA — CONFIRMED
+49. Nvidia's Huang faces Senate on AI chip exports — 3 Dec — US Senate / Hindu BusinessLine — CONFIRMED
 
 ## Sources
 
